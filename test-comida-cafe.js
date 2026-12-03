@@ -1,4 +1,4 @@
-import { firebaseConfig, eventId, hostedExpectedProjectId, deploymentMode, emulator } from "./firebase-config.js";
+import { firebaseConfig, eventId, hostedExpectedProjectId, deploymentMode } from "./firebase-config.js";
 
 const REQUIRED_ORIGIN = "https://elvesdss0007-spec.github.io";
 const REQUIRED_PATH = "/previa-natal-elves-pages/test-comida-cafe.html";
@@ -38,10 +38,11 @@ function stopWrites(message, error = true) {
   if (error) choiceStatus.dataset.kind = "error";
 }
 
-// Isolated opt-in for this one page. The existing preview page's hosted gate and
-// all existing files remain unchanged; a different host/path fails closed.
+// Isolated opt-in for this one page. The emulator config may remain exported in
+// hosted mode; this page never imports or calls emulator connectors. All other
+// exact-host, protocol, mode, project, credentials, and event gates stay closed.
 if (location.origin !== REQUIRED_ORIGIN || location.pathname !== REQUIRED_PATH ||
-    location.protocol !== "https:" || deploymentMode !== "hosted" || emulator != null ||
+    location.protocol !== "https:" || deploymentMode !== "hosted" ||
     firebaseConfig.projectId !== hostedExpectedProjectId || !firebaseConfig.authDomain ||
     !firebaseConfig.apiKey || !firebaseConfig.appId || !/^preview-[A-Za-z0-9_-]{1,100}$/.test(eventId)) {
   status("Endereço de teste não autorizado; nenhuma sessão ou conexão foi iniciada.", true);
