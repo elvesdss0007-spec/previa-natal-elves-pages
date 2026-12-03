@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Prévia visual isolada do painel de Natal em família.">
+  <title>Natal em Família — prévia isolada</title>
+  <style>
+    :root{--pine:#16483b;--pine2:#23624f;--cream:#fbf8f0;--ink:#20342f;--muted:#66766f;--line:#e8e1d4;--paper:#fffefa;--shadow:0 18px 46px rgba(35,58,48,.10)}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0,#e9f1e7 0,transparent 32rem),radial-gradient(ellipse at 95% 6%,#f9e9df 0,transparent 30rem),var(--cream);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{width:min(100% - 32px,980px);margin:28px auto 56px}.notice{padding:14px 16px;background:#fff3d8;border:1px solid #ebd29b;border-left:5px solid #bc8735;border-radius:12px;color:#573f17;margin-bottom:16px}.notice strong{display:block}.notice p{margin:4px 0 0}.hero{background:linear-gradient(130deg,#123f35,#235c49 70%,#31745a);color:white;border-radius:23px;padding:34px clamp(22px,6vw,54px);box-shadow:var(--shadow)}.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-weight:700;font-size:.76rem;color:#dfc48b}.hero h1{font-family:Georgia,serif;font-size:clamp(2rem,5vw,3.2rem);line-height:1.06;margin:9px 0 12px}.hero p{max-width:600px;color:#e4efe8;margin:0}.categories{display:flex;gap:9px;overflow:auto;padding:20px 2px 14px}.tab{white-space:nowrap;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:10px 16px;color:#365149;font:inherit;cursor:pointer}.tab[aria-selected=true]{background:var(--pine);color:white;border-color:var(--pine)}.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,34px);box-shadow:var(--shadow)}.cardtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:18px}.card h2{font-family:Georgia,serif;font-size:1.8rem;margin:0;color:var(--pine)}.micro{font-size:.85rem;color:var(--muted);margin:5px 0 0}.count{background:#f0eee5;color:#50645a;border-radius:999px;padding:6px 10px;font-size:.8rem;white-space:nowrap}.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{min-height:58px;border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px;display:flex;align-items:center;gap:12px}.item input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--pine2)}.item span{font-weight:600}.empty{padding:22px;border:1px dashed #d8cbae;background:#fffaf0;border-radius:13px;color:#685d45}.foot,footer{font-size:.82rem;color:var(--muted)}.foot{margin:16px 2px 0}footer{margin-top:22px;text-align:center}button:focus-visible,input:focus-visible{outline:3px solid #dcae59;outline-offset:3px}@media(max-width:620px){main{width:min(100% - 20px,980px);margin:14px auto 40px}.hero{border-radius:20px;padding:30px 22px}.items{grid-template-columns:1fr}.cardtop{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <main>
+    <aside class="notice" role="status">
+      <strong>PRÉVIA VISUAL — somente demonstração</strong>
+      <p>O gate hospedado está fechado. Login, leitura e gravação não estão conectados; nenhuma escolha pode ser alterada ou salva.</p>
+    </aside>
+    <header class="hero">
+      <div class="eyebrow">Encontro de fim de ano</div>
+      <h1>Natal em Família</h1>
+      <p>Uma lista simples para visualizar as categorias e os itens da confraternização.</p>
+    </header>
+    <nav class="categories" aria-label="Categorias" id="tabs" role="tablist"></nav>
+    <section class="card" aria-live="polite">
+      <div class="cardtop"><div><h2 id="categoryTitle"></h2><p class="micro">As caixas são demonstrativas e ficam desativadas enquanto a integração estiver fechada.</p></div><span class="count" id="count"></span></div>
+      <div class="items" id="items"></div>
+      <p class="foot" id="gate-status" role="status"></p>
+    </section>
+    <footer>Painel independente · prévia isolada · sem dados de participantes</footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
