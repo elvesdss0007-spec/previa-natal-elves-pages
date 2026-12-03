@@ -1,7 +1,3 @@
-import { initializeApp } from "./firebase-app.js";
-import { getAuth, GoogleAuthProvider, browserSessionPersistence, setPersistence, connectAuthEmulator, signInWithPopup, signOut, onAuthStateChanged, updateProfile } from "./firebase-auth-sdk.js";
-import { getFirestore, initializeFirestore, connectFirestoreEmulator, doc, collection, query, where, getDocFromServer, getDocsFromServer, onSnapshot, runTransaction, serverTimestamp } from "./firebase-firestore.js";
-import { createSharedChoiceStore } from "./shared-choice-store.js";
 import { categories } from "./catalog.js";
 import { firebaseConfig, eventId, emulator, deploymentMode, hostedConnectionEnabled, hostedExpectedProjectId } from "./firebase-config.js";
 import { setPanelSession } from "./panel.js";
@@ -38,6 +34,15 @@ if (!(emulatorValid || hostedValid)) {
   report(privateStatus, "Gate fechado: nenhuma conexão, leitura ou gravação foi iniciada.", true);
   setPanelSession({ user: null, error: reason });
 } else {
+  const { createSharedChoiceStore } = await import("./shared-choice-store.js");
+  const [appSdk, authSdk, firestoreSdk] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js")
+  ]);
+  const { initializeApp } = appSdk;
+  const { getAuth, GoogleAuthProvider, browserSessionPersistence, setPersistence, connectAuthEmulator, signInWithPopup, signOut, onAuthStateChanged, updateProfile } = authSdk;
+  const { getFirestore, initializeFirestore, connectFirestoreEmulator, doc, collection, query, where, getDocFromServer, getDocsFromServer, onSnapshot, runTransaction, serverTimestamp } = firestoreSdk;
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   // Emulator streams can stall in loopback/proxied test environments; force the
