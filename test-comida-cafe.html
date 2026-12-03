@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Teste isolado — Café</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #18322b; background: #f3f7f4; }
+    body { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
+    main { background: white; border: 1px solid #d8e5dc; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 8px 24px #18322b12; }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    .notice { color: #435d50; }
+    .status { min-height: 3rem; padding: .75rem; border-radius: .5rem; background: #edf4ef; }
+    .status[data-kind="error"] { color: #7d1f1f; background: #fff0ef; }
+    button, input { font: inherit; }
+    button { padding: .65rem 1rem; border: 0; border-radius: .5rem; background: #176b46; color: white; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    label { display: block; margin: 1rem 0 .35rem; }
+    input { width: 100%; box-sizing: border-box; padding: .65rem; border: 1px solid #91a99a; border-radius: .4rem; }
+    .row { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }
+    footer { margin-top: 1rem; font-size: .9rem; color: #53685b; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Teste isolado de escolha</h1>
+    <p class="notice">Prévia técnica independente; somente o item sintético “Café” está disponível nesta tela.</p>
+    <p id="status" class="status" role="status" aria-live="polite">Verificando o endereço autorizado…</p>
+    <div class="row">
+      <button id="login" type="button" disabled>Entrar com Google</button>
+      <button id="logout" type="button" hidden>Sair</button>
+    </div>
+    <form id="profile-form" hidden>
+      <label for="display-name">Nome de exibição para o cadastro de teste</label>
+      <input id="display-name" maxlength="60" autocomplete="nickname" required>
+      <div class="row"><button id="register" type="submit">Criar perfil de teste</button></div>
+    </form>
+    <section id="choice-area" hidden aria-label="Escolha sintética">
+      <h2>Café</h2>
+      <p id="choice-status">Aguardando confirmação do servidor.</p>
+      <button id="toggle-choice" type="button" disabled>Marcar Café</button>
+    </section>
+    <footer>O login e as alterações só começam após sua ação. Esta página não carrega o painel principal nem mostra identificadores de conta.</footer>
+  </main>
+  <script type="module" src="./test-comida-cafe.js"></script>
+</body>
+</html>
