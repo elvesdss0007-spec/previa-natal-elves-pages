@@ -20,8 +20,6 @@ let backendReady = false;
 let currentStore = null;
 let currentUser = null;
 const report = (el, text, error = false) => { if (el) { el.textContent = text; el.dataset.kind = error ? "error" : "ok"; } };
-const sdk = Object.freeze({ doc, collection, query, where, getDocFromServer, getDocsFromServer, onSnapshot, runTransaction, serverTimestamp });
-
 // Dois modos explícitos. Hospedado permanece bloqueado nesta cópia; config/eventId
 // incompletos, host divergente ou flag false impedem initializeApp e qualquer I/O.
 const emulatorMode = deploymentMode === "emulator";
@@ -43,6 +41,7 @@ if (!(emulatorValid || hostedValid)) {
   const { initializeApp } = appSdk;
   const { getAuth, GoogleAuthProvider, browserSessionPersistence, setPersistence, connectAuthEmulator, signInWithPopup, signOut, onAuthStateChanged, updateProfile } = authSdk;
   const { getFirestore, initializeFirestore, connectFirestoreEmulator, doc, collection, query, where, getDocFromServer, getDocsFromServer, onSnapshot, runTransaction, serverTimestamp } = firestoreSdk;
+  const sdk = Object.freeze({ doc, collection, query, where, getDocFromServer, getDocsFromServer, onSnapshot, runTransaction, serverTimestamp });
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   // Emulator streams can stall in loopback/proxied test environments; force the

@@ -1,1 +1,527 @@
-import{categories as T}from"./catalog.js";const ie=e=>e.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),_=(e,r)=>`${ie(e)}--${ie(r)}`,D=document.getElementById("tabs"),ee=document.getElementById("items"),me=document.getElementById("categoryTitle"),fe=document.getElementById("count"),se=document.querySelector(".foot"),le=document.getElementById("member-controls"),z=document.getElementById("member-select"),W=document.getElementById("history-list"),k=document.getElementById("history-status"),G=document.getElementById("admin-status"),te=document.getElementById("collective-grid"),Z=document.getElementById("collective-status");let H=Object.keys(T)[0],l=null,E=null,V=!1,B=null,h=[],S=null,b=!1,C=Object.create(null),O=[],j="idle",c="Entre para ler suas escolhas.",I=0,K=0,M=0,R=null,q=Object.create(null),g=!1,f=null,J=!1,A=[],w="idle",L="",oe=0,ae=null;function Q(e,r={}){try{const o=globalThis.__natalPanelTrace;if(typeof o!="function")return;const n={component:"panel-ui",stage:String(e).slice(0,80)};for(const[a,t]of Object.entries(r))["string","boolean","number"].includes(typeof t)&&(n[a]=typeof t=="string"?t.slice(0,80):t);o(n)}catch{}}function y(e,r,o=!1){!e||(e.textContent=r,e.dataset.kind=o?"error":"info")}function $(e,r,o){return e===I&&r===K&&o===S}function F(){if(!!W){if(W.replaceChildren(),!O.length){const e=document.createElement("li");e.textContent=j==="loaded"?"Ainda n\xE3o h\xE1 altera\xE7\xF5es registradas para esta pessoa.":"Hist\xF3rico n\xE3o confirmado nesta leitura.",W.append(e);return}for(const e of O){const r=document.createElement("li"),o=Object.entries(T).flatMap(([d,m])=>m.map(N=>({category:d,label:N}))).find(({category:d,label:m})=>_(d,m)===e.itemId),n=e.at?.toDate?.(),a=n instanceof Date&&!Number.isNaN(n.getTime())?` \xB7 ${n.toLocaleString()}`:"",t=h.find(d=>d.uid===e.actorUid),s=e.actorUid===l?.uid?"por voc\xEA":t?`por ${ne(t)} (nome autodeclarado, n\xE3o verificado)`:"por cadastro n\xE3o listado";r.textContent=`${o?`${o.label} (${o.category})`:"Item"}: ${e.selected?"marcado":"desmarcado"} ${s}${a}`,W.append(r)}}}function ce(e){let r=2166136261;for(const o of e)r^=o.charCodeAt(0),r=Math.imul(r,16777619);return(r>>>0).toString(16).padStart(8,"0").toUpperCase()}function ve(e){const r=ce(e.uid),o=h.filter(n=>ce(n.uid)===r).sort((n,a)=>n.uid.localeCompare(a.uid));return o.length>1?`${r}-${o.findIndex(n=>n.uid===e.uid)+1}`:r}function ne(e){return e.uid===l?.uid?"Minha conta":`${e.displayName?.trim()||"Sem nome informado"} \u2014 cadastro ${ve(e)}`}function pe(){if(!le||!z)return;const e=B==="admin"&&h.length>0;if(le.hidden=!e,!!e){z.replaceChildren();for(const r of h){const o=document.createElement("option");o.value=r.uid,o.textContent=`${ne(r)}${r.uid===l?.uid?" (voc\xEA)":" (nome autodeclarado; n\xE3o verificado)"}`,z.append(o)}z.value=S||l?.uid,z.disabled=!V||!b}}function P(){if(!te||!Z)return;if(te.replaceChildren(),w!=="loaded"){Z.textContent=w==="error"?`${L||"Vis\xE3o coletiva indispon\xEDvel; o servidor n\xE3o confirmou os dados."} Nenhum dado parcial \xE9 exibido.`:w==="loading"?"Carregando a vis\xE3o coletiva do servidor; escolhas permanecem ocultas at\xE9 confirma\xE7\xE3o completa.":"Vis\xE3o coletiva indispon\xEDvel at\xE9 login e leitura autorizada. Nenhum participante ou item est\xE1 marcado.";return}const e=Object.entries(T).flatMap(([o,n])=>n.map(a=>({category:o,label:a,itemId:_(o,a)}))),r=e.reduce((o,n)=>o+A.filter(a=>a.choices[n.itemId]===!0).length,0);Z.textContent=`${A.length} participante(s) ativo(s); ${r} marca\xE7\xE3o(\xF5es) confirmada(s) pelo servidor. Nomes s\xE3o autodeclarados.`;for(const o of e){const n=A.filter(d=>d.choices[o.itemId]===!0),a=document.createElement("div");a.className="collective-row",a.dataset.selected=String(n.length>0);const t=document.createElement("strong");t.textContent=`${o.label} \xB7 ${o.category}`;const s=document.createElement("span");s.textContent=n.length?n.map(d=>d.displayName||"Sem nome informado").join(", "):"Ningu\xE9m marcou este item.",a.append(t,s),te.append(a)}}function u(){P();const e=D.scrollLeft;D.replaceChildren(),Object.keys(T).forEach(o=>{const n=document.createElement("button");n.className="tab",n.type="button",n.role="tab",n.textContent=o,n.setAttribute("aria-selected",String(o===H)),n.onclick=()=>{H=o,u()},D.append(n)}),D.scrollLeft=e,me.textContent=H,ee.replaceChildren();const r=T[H]||[];if(fe.textContent=`${r.length} ${r.length===1?"item":"itens"}`,r.length)r.forEach(o=>{const n=document.createElement("label");n.className="item";const a=document.createElement("input"),t=_(H,o),s=I,d=K,m=S;a.type="checkbox",a.checked=b&&C[t]===!0,a.indeterminate=!b,a.disabled=!l||!E||!V||!S||!b||g;const N=S===l?.uid?"sua conta":"a pessoa selecionada";a.setAttribute("aria-label",b?`Marcar ${o} para ${N}`:`Estado de ${o} para ${N} n\xE3o confirmado; leitura em andamento ou indispon\xEDvel`),n.dataset.blocked=String(a.disabled),a.onchange=async()=>{const v=a.checked;if(Q("checkbox.change",{itemId:t,selected:v,disabled:a.disabled,ownerLoaded:b,canWrite:V,writePending:g}),m!==l?.uid&&B==="admin"){const i=h.find(U=>U.uid===m),Y=i?ne(i):"cadastro selecionado";if(typeof globalThis.confirm!="function"||!globalThis.confirm(`Confirme que esta altera\xE7\xE3o foi solicitada por mensagem particular ou liga\xE7\xE3o para ${Y}. O hist\xF3rico registrar\xE1 voc\xEA como autor.`)){a.checked=C[t]===!0;return}}if(!$(s,d,m)||!b||!l||!E||!V||g){a.checked=C[t]===!0,a.disabled=!0;return}const p=E,X=m;g=!0,f=null,c="Salvando; escolhas exibidas continuam sendo a \xFAltima leitura confirmada do servidor.",u();try{if(typeof p.save!="function")throw new Error("Salvamento indispon\xEDvel nesta configura\xE7\xE3o.");Q("save.invoke",{itemId:t,selected:v});const i=await p.save(X,t,v);if(Q("save.resolved",{itemId:t,selected:i?.selected,changed:i?.changed}),!$(s,d,m))return;if(!i||typeof i.selected!="boolean"||i.selected!==v||typeof i.changed!="boolean"||i.changed&&(typeof i.eventId!="string"||!/^[A-Za-z0-9_-]{1,120}$/.test(i.eventId)))throw new Error("Resposta de salvamento inv\xE1lida; estado n\xE3o confirmado.");if(J){g=!1,f=null,c="Transa\xE7\xE3o conclu\xEDda, mas a atualiza\xE7\xE3o ao vivo falhou; estado n\xE3o confirmado e oculto.",u();return}if(!i.changed){g=!1,c="A transa\xE7\xE3o confirmou que n\xE3o houve grava\xE7\xE3o; o estado mostrado continua vindo da atualiza\xE7\xE3o ao vivo.",u();return}f={itemId:t,eventId:i.eventId,selected:v,verifying:!1},q[t]===i.eventId?(g=!1,f=null,c="Transa\xE7\xE3o confirmada pelo evento exato na atualiza\xE7\xE3o ao vivo do servidor.",u(),await re(s,d,m,p)):(c="Transa\xE7\xE3o conclu\xEDda; confirma\xE7\xE3o exata ausente, consultando essa escolha diretamente no servidor. Edi\xE7\xE3o bloqueada.",u(),await de(s,d,m,p,f))}catch(i){if(!$(s,d,m))return;Q("save.rejected",{itemId:t,errorName:i?.name||"Error",errorCode:i?.code||"none"}),g=!1,f=null,c=`Grava\xE7\xE3o n\xE3o confirmada: ${i?.message||"falha no servidor"}. O painel mant\xE9m somente a \xFAltima leitura ao vivo confirmada.`,u()}};const x=document.createElement("span");x.textContent=o,n.append(a,x),ee.append(n)});else{const o=document.createElement("div");o.className="empty";const n=document.createElement("strong");n.textContent="Lista vazia";const a=document.createElement("p");a.textContent="Nenhum item est\xE1 cadastrado nesta categoria.",o.append(n,a),ee.append(o)}pe(),se&&(se.textContent=c),F()}async function re(e,r,o,n=E){if(!$(e,r,o))return;const a=++M;if(!n||typeof n.listHistory!="function"){O=[],j="error",y(k,"Hist\xF3rico indispon\xEDvel nesta configura\xE7\xE3o.",!0),F();return}j!=="loaded"&&(j="loading",F(),y(k,"Carregando hist\xF3rico\u2026"));try{const t=await n.listHistory(o);if(!$(e,r,o)||a!==M)return;O=t,j="loaded",y(k,t.length?`${t.length} altera\xE7\xE3o(\xF5es) no hist\xF3rico.`:"Nenhuma altera\xE7\xE3o registrada."),F()}catch(t){if(!$(e,r,o)||a!==M)return;O=[],j="error",y(k,t?.message||"Falha ao carregar o hist\xF3rico; escolhas mantidas.",!0),F()}}async function de(e,r,o,n,a){if(!(!$(e,r,o)||f!==a||a.verifying)){a.verifying=!0;try{if(typeof n.verifyChoice!="function")throw new Error("Releitura segura da escolha indispon\xEDvel.");const t=await n.verifyChoice(o,a.itemId);if(!$(e,r,o)||f!==a)return;if(!t||typeof t.selected!="boolean"||!(t.eventId===null||typeof t.eventId=="string"&&/^[A-Za-z0-9_-]{1,120}$/.test(t.eventId)))throw new Error("Resposta inv\xE1lida na releitura segura.");C={...C,[a.itemId]:t.selected},q={...q,[a.itemId]:t.eventId},f=null,g=!1,c="Escolha confirmada por releitura segura do servidor; estado atual exibido.",u(),await re(e,r,o,n)}catch(t){if(!$(e,r,o)||f!==a)return;c=`Confirma\xE7\xE3o pendente; releitura segura indispon\xEDvel (${t?.message||"falha do servidor"}). Edi\xE7\xE3o bloqueada.`,u()}finally{a.verifying=!1}}}async function ue(e,r=I){if(r!==I||!l||!E||!e)return;R?.(),R=null;const o=++K;++M;const n=E;S=e,b=!1,C=Object.create(null),q=Object.create(null),g=!1,f=null,J=!1,O=[],j="loading",c="Aguardando leitura ao vivo autorizada do servidor; dados anteriores removidos.",y(k,"Aguardando leitura autorizada do hist\xF3rico."),y(G,""),u();const a=t=>{if(!$(r,o,e))return;R?.(),R=null,J=!0,b=!1,C=Object.create(null),q=Object.create(null),g=!1,f=null,O=[],j="error",c=t?.code==="permission-denied"?"Acesso ao vivo negado pelo servidor; escolhas e hist\xF3rico ocultos.":t?.message||"Atualiza\xE7\xE3o ao vivo indispon\xEDvel; escolhas e hist\xF3rico ocultos.",y(k,"Hist\xF3rico oculto porque a leitura ao vivo n\xE3o foi autorizada.",!0),u()};if(typeof n.subscribe!="function"){a(new Error("Esta configura\xE7\xE3o n\xE3o oferece leitura ao vivo; estado oculto."));return}try{R=n.subscribe(e,t=>{if(!!$(r,o,e)){if(!t||!t.choices||typeof t.choices!="object"||Array.isArray(t.choices)||!t.eventIds||typeof t.eventIds!="object"){a(new Error("Resposta da atualiza\xE7\xE3o ao vivo inv\xE1lida; dados ocultos."));return}if(C=t.choices,q=t.eventIds,b=!0,f){const s=f;q[s.itemId]===s.eventId&&C[s.itemId]===s.selected?(f=null,g=!1,c="Transa\xE7\xE3o confirmada pelo evento exato na atualiza\xE7\xE3o ao vivo do servidor."):de(r,o,e,n,s)}else g||(c=e===l?.uid?"Suas escolhas est\xE3o atualizadas ao vivo pelo servidor.":"Escolhas atualizadas ao vivo pelo servidor.");u(),re(r,o,e,n)}},a)}catch(t){a(t)}}function ge({user:e,store:r=null,canWrite:o=!1,error:n=null,displayName:a=""}){R?.(),R=null,ae?.(),ae=null;const t=++I,s=++oe;if(++K,++M,l=e||null,E=r,V=Boolean(l&&E&&o),B=null,h=[],S=null,b=!1,C=Object.create(null),q=Object.create(null),g=!1,f=null,J=!1,A=[],w=l?E?"loading":"error":"idle",L=l&&!E?n||"Vis\xE3o coletiva bloqueada at\xE9 confirmar a participa\xE7\xE3o no servidor.":"",O=[],j=l?"loading":"idle",c=n||(l?"Verificando participa\xE7\xE3o e carregando escolhas\u2026":"Entre para ler suas escolhas."),y(G,""),y(k,l?"Aguardando leitura autorizada do hist\xF3rico.":"Entre para ver o hist\xF3rico."),u(),!l||!E)return;const d=typeof a=="string"?a.normalize("NFC").trim().replace(/\s+/g," ").slice(0,60):"";if(!d){B=null,h=[],S=null,b=!1,C=Object.create(null),O=[],j="error",w="error",L="Vis\xE3o coletiva bloqueada at\xE9 informar um nome digitado.",c="Cadastro bloqueado: digite seu nome para exibi\xE7\xE3o. O nome da conta Google n\xE3o \xE9 utilizado.",y(G,c,!0),y(k,"Hist\xF3rico bloqueado at\xE9 informar um nome digitado.",!0),u();return}const m=E,N=l.uid;(async()=>{try{const x=await m.getRole(d);if(t!==I)return;if(B=x,h=[{uid:N,displayName:"",role:x}],x==="admin"){if(h=await m.listMembers(),t!==I)return;h.some(v=>v.uid===N)||h.push({uid:N,displayName:"",role:x}),h.sort((v,p)=>v.uid.localeCompare(p.uid))}u(),typeof m.subscribeSharedView=="function"?(w="loading",P(),ae=m.subscribeSharedView(v=>{if(!(t!==I||s!==oe)){if(!Array.isArray(v)||v.some(p=>!p||typeof p.shareId!="string"||typeof p.displayName!="string"||!p.choices||typeof p.choices!="object"||Array.isArray(p.choices)||Object.entries(p.choices).some(([X,i])=>!Object.values(T).flat().some(Y=>Object.keys(T).some(U=>_(U,Y)===X))||typeof i!="boolean"))){A=[],w="error",L="Registro coletivo incompat\xEDvel; leitura bloqueada.",P();return}A=v,w="loaded",L="",P()}},v=>{t!==I||s!==oe||(A=[],w="error",L=v?.message||"Vis\xE3o coletiva indispon\xEDvel.",y(Z,L,!0),P())})):(A=[],w="error"),await ue(N,t),t===I&&!V&&(c="Leitura autorizada; grava\xE7\xF5es bloqueadas at\xE9 a verifica\xE7\xE3o das regras."),t===I&&u()}catch(x){if(t!==I)return;B=null,h=[],S=null,b=!1,C=Object.create(null),O=[],A=[],w="error",L=x?.message||"Acesso ao evento n\xE3o confirmado.",c=x?.message||"N\xE3o foi poss\xEDvel verificar o acesso ao evento; dados bloqueados.",y(G,c,!0),u()}})()}u(),z&&z.addEventListener("change",()=>{const e=z.value;if(B!=="admin"||!V||!h.some(r=>r.uid===e)){z.value=S||l?.uid||"";return}y(G,"Carregando o cadastro selecionado; a escolha s\xF3 ser\xE1 edit\xE1vel ap\xF3s leitura autorizada."),ue(e)});export{ge as setPanelSession};
+import { categories } from "./catalog.js";
+const slug = (value) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const sharedCatalogItemId = (category, label) => `${slug(category)}--${slug(label)}`;
+
+const tabs = document.getElementById("tabs");
+const items = document.getElementById("items");
+const title = document.getElementById("categoryTitle");
+const count = document.getElementById("count");
+const foot = document.querySelector(".foot");
+const memberControls = document.getElementById("member-controls");
+const memberSelect = document.getElementById("member-select");
+const historyList = document.getElementById("history-list");
+const historyStatus = document.getElementById("history-status");
+const adminStatus = document.getElementById("admin-status");
+const collectiveGrid = document.getElementById("collective-grid");
+const collectiveStatus = document.getElementById("collective-status");
+
+let active = Object.keys(categories)[0];
+let user = null;
+let store = null;
+let canWrite = false;
+let role = null;
+let members = [];
+let ownerUid = null;
+let ownerLoaded = false;
+let choices = Object.create(null);
+let history = [];
+let historyState = "idle";
+let message = "Entre para ler suas escolhas.";
+let sessionGeneration = 0;
+let ownerGeneration = 0;
+let historyGeneration = 0;
+let stopChoiceListener = null;
+let choiceEventIds = Object.create(null);
+let writePending = false;
+let pendingSave = null;
+let ownerListenerFailed = false;
+let sharedMembers = [];
+let sharedViewState = "idle";
+let sharedViewError = "";
+let sharedViewGeneration = 0;
+let stopSharedView = null;
+function panelTrace(stage, detail = {}) {
+  try {
+    const hook = globalThis.__natalPanelTrace;
+    if (typeof hook !== "function") return;
+    const safe = { component: "panel-ui", stage: String(stage).slice(0, 80) };
+    for (const [key, value] of Object.entries(detail)) if (["string", "boolean", "number"].includes(typeof value)) safe[key] = typeof value === "string" ? value.slice(0, 80) : value;
+    hook(safe);
+  } catch { /* test diagnostics must not change UI behavior */ }
+}
+
+function setStatus(node, text, isError = false) {
+  if (!node) return;
+  node.textContent = text;
+  node.dataset.kind = isError ? "error" : "info";
+}
+
+function isCurrentOwner(session, generation, uid) {
+  return session === sessionGeneration && generation === ownerGeneration && uid === ownerUid;
+}
+
+function renderHistory() {
+  if (!historyList) return;
+  historyList.replaceChildren();
+  if (!history.length) {
+    const empty = document.createElement("li");
+    empty.textContent = historyState === "loaded"
+      ? "Ainda não há alterações registradas para esta pessoa."
+      : "Histórico não confirmado nesta leitura.";
+    historyList.append(empty);
+    return;
+  }
+  for (const entry of history) {
+    const row = document.createElement("li");
+    const itemName = Object.entries(categories).flatMap(([category, labels]) => labels.map((label) => ({ category, label })))
+      .find(({ category, label }) => sharedCatalogItemId(category, label) === entry.itemId);
+    const when = entry.at?.toDate?.();
+    const dateText = when instanceof Date && !Number.isNaN(when.getTime()) ? ` · ${when.toLocaleString()}` : "";
+    const actor = members.find((member) => member.uid === entry.actorUid);
+    const actorText = entry.actorUid === user?.uid ? "por você" : actor ? `por ${memberLabel(actor)} (nome autodeclarado, não verificado)` : "por cadastro não listado";
+    row.textContent = `${itemName ? `${itemName.label} (${itemName.category})` : "Item"}: ${entry.selected ? "marcado" : "desmarcado"} ${actorText}${dateText}`;
+    historyList.append(row);
+  }
+}
+
+function fingerprint(uid) {
+  // Opaque UI reference only (not an identity claim); never render UID/email.
+  let hash = 2166136261;
+  for (const char of uid) { hash ^= char.charCodeAt(0); hash = Math.imul(hash, 16777619); }
+  return (hash >>> 0).toString(16).padStart(8, "0").toUpperCase();
+}
+function memberReference(member) {
+  const code = fingerprint(member.uid);
+  const collisions = members.filter((candidate) => fingerprint(candidate.uid) === code).sort((a, b) => a.uid.localeCompare(b.uid));
+  return collisions.length > 1 ? `${code}-${collisions.findIndex((candidate) => candidate.uid === member.uid) + 1}` : code;
+}
+function memberLabel(member) {
+  if (member.uid === user?.uid) return "Minha conta";
+  const declared = member.displayName?.trim() || "Sem nome informado";
+  return `${declared} — cadastro ${memberReference(member)}`;
+}
+function renderMemberSelector() {
+  if (!memberControls || !memberSelect) return;
+  const adminReady = role === "admin" && members.length > 0;
+  memberControls.hidden = !adminReady;
+  if (!adminReady) return;
+  memberSelect.replaceChildren();
+  for (const member of members) {
+    const option = document.createElement("option");
+    option.value = member.uid;
+    option.textContent = `${memberLabel(member)}${member.uid === user?.uid ? " (você)" : " (nome autodeclarado; não verificado)"}`;
+    memberSelect.append(option);
+  }
+  memberSelect.value = ownerUid || user?.uid;
+  memberSelect.disabled = !canWrite || !ownerLoaded;
+}
+
+function renderCollectiveView() {
+  if (!collectiveGrid || !collectiveStatus) return;
+  collectiveGrid.replaceChildren();
+  if (sharedViewState !== "loaded") {
+    collectiveStatus.textContent = sharedViewState === "error"
+      ? `${sharedViewError || "Visão coletiva indisponível; o servidor não confirmou os dados."} Nenhum dado parcial é exibido.`
+      : sharedViewState === "loading"
+        ? "Carregando a visão coletiva do servidor; escolhas permanecem ocultas até confirmação completa."
+        : "Visão coletiva indisponível até login e leitura autorizada. Nenhum participante ou item está marcado.";
+    return;
+  }
+  const catalog = Object.entries(categories).flatMap(([category, labels]) => labels.map((label) => ({ category, label, itemId: sharedCatalogItemId(category, label) })));
+  const marked = catalog.reduce((total, item) => total + sharedMembers.filter((member) => member.choices[item.itemId] === true).length, 0);
+  collectiveStatus.textContent = `${sharedMembers.length} participante(s) ativo(s); ${marked} marcação(ões) confirmada(s) pelo servidor. Nomes são autodeclarados.`;
+  for (const item of catalog) {
+    const selected = sharedMembers.filter((member) => member.choices[item.itemId] === true);
+    const row = document.createElement("div");
+    row.className = "collective-row";
+    row.dataset.selected = String(selected.length > 0);
+    const heading = document.createElement("strong");
+    heading.textContent = `${item.label} · ${item.category}`;
+    const names = document.createElement("span");
+    names.textContent = selected.length ? selected.map((member) => member.displayName || "Sem nome informado").join(", ") : "Ninguém marcou este item.";
+    row.append(heading, names);
+    collectiveGrid.append(row);
+  }
+}
+
+function render() {
+  renderCollectiveView();
+  const savedScrollLeft = tabs.scrollLeft;
+  tabs.replaceChildren();
+  Object.keys(categories).forEach((name) => {
+    const button = document.createElement("button");
+    button.className = "tab";
+    button.type = "button";
+    button.role = "tab";
+    button.textContent = name;
+    button.setAttribute("aria-selected", String(name === active));
+    button.onclick = () => {
+      active = name;
+      render();
+    };
+    tabs.append(button);
+  });
+  tabs.scrollLeft = savedScrollLeft;
+
+  title.textContent = active;
+  items.replaceChildren();
+  const labels = categories[active] || [];
+  count.textContent = `${labels.length} ${labels.length === 1 ? "item" : "itens"}`;
+  if (!labels.length) {
+    const box = document.createElement("div");
+    box.className = "empty";
+    const heading = document.createElement("strong");
+    heading.textContent = "Lista vazia";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = "Nenhum item está cadastrado nesta categoria.";
+    box.append(heading, paragraph);
+    items.append(box);
+  } else {
+    labels.forEach((label) => {
+      const row = document.createElement("label");
+      row.className = "item";
+      const input = document.createElement("input");
+      const itemId = sharedCatalogItemId(active, label);
+      const renderedSession = sessionGeneration;
+      const renderedOwnerGeneration = ownerGeneration;
+      const renderedOwnerUid = ownerUid;
+      input.type = "checkbox";
+      input.checked = ownerLoaded && choices[itemId] === true;
+      input.indeterminate = !ownerLoaded;
+      input.disabled = !user || !store || !canWrite || !ownerUid || !ownerLoaded || writePending;
+      const targetLabel = ownerUid === user?.uid ? "sua conta" : "a pessoa selecionada";
+      input.setAttribute("aria-label", ownerLoaded
+        ? `Marcar ${label} para ${targetLabel}`
+        : `Estado de ${label} para ${targetLabel} não confirmado; leitura em andamento ou indisponível`);
+      row.dataset.blocked = String(input.disabled);
+      input.onchange = async () => {
+        const wanted = input.checked;
+        panelTrace("checkbox.change", { itemId, selected: wanted, disabled: input.disabled, ownerLoaded, canWrite, writePending });
+        if (renderedOwnerUid !== user?.uid && role === "admin") {
+          const target = members.find((member) => member.uid === renderedOwnerUid);
+          const label = target ? memberLabel(target) : "cadastro selecionado";
+          if (typeof globalThis.confirm !== "function" || !globalThis.confirm(`Confirme que esta alteração foi solicitada por mensagem particular ou ligação para ${label}. O histórico registrará você como autor.`)) {
+            input.checked = choices[itemId] === true;
+            return;
+          }
+        }
+        if (!isCurrentOwner(renderedSession, renderedOwnerGeneration, renderedOwnerUid) || !ownerLoaded || !user || !store || !canWrite || writePending) {
+          input.checked = choices[itemId] === true;
+          input.disabled = true;
+          return;
+        }
+        const saveStore = store;
+        const saveUid = renderedOwnerUid;
+        writePending = true;
+        pendingSave = null;
+        message = "Salvando; escolhas exibidas continuam sendo a última leitura confirmada do servidor.";
+        render();
+        try {
+          if (typeof saveStore.save !== "function") throw new Error("Salvamento indisponível nesta configuração.");
+          panelTrace("save.invoke", { itemId, selected: wanted });
+          const result = await saveStore.save(saveUid, itemId, wanted);
+          panelTrace("save.resolved", { itemId, selected: result?.selected, changed: result?.changed });
+          if (!isCurrentOwner(renderedSession, renderedOwnerGeneration, renderedOwnerUid)) return;
+          if (!result || typeof result.selected !== "boolean" || result.selected !== wanted || typeof result.changed !== "boolean" || (result.changed && (typeof result.eventId !== "string" || !/^[A-Za-z0-9_-]{1,120}$/.test(result.eventId)))) {
+            throw new Error("Resposta de salvamento inválida; estado não confirmado.");
+          }
+          if (ownerListenerFailed) {
+            writePending = false;
+            pendingSave = null;
+            message = "Transação concluída, mas a atualização ao vivo falhou; estado não confirmado e oculto.";
+            render();
+            return;
+          }
+          if (!result.changed) {
+            writePending = false;
+            message = "A transação confirmou que não houve gravação; o estado mostrado continua vindo da atualização ao vivo.";
+            render();
+            return;
+          }
+          pendingSave = { itemId, eventId: result.eventId, selected: wanted, verifying: false };
+          if (choiceEventIds[itemId] === result.eventId) {
+            writePending = false;
+            pendingSave = null;
+            message = "Transação confirmada pelo evento exato na atualização ao vivo do servidor.";
+            render();
+            await loadHistory(renderedSession, renderedOwnerGeneration, renderedOwnerUid, saveStore);
+          } else {
+            message = "Transação concluída; confirmação exata ausente, consultando essa escolha diretamente no servidor. Edição bloqueada.";
+            render();
+            await verifyPendingChoice(renderedSession, renderedOwnerGeneration, renderedOwnerUid, saveStore, pendingSave);
+          }
+        } catch (error) {
+          if (!isCurrentOwner(renderedSession, renderedOwnerGeneration, renderedOwnerUid)) return;
+          panelTrace("save.rejected", { itemId, errorName: error?.name || "Error", errorCode: error?.code || "none" });
+          writePending = false;
+          pendingSave = null;
+          message = `Gravação não confirmada: ${error?.message || "falha no servidor"}. O painel mantém somente a última leitura ao vivo confirmada.`;
+          render();
+        }
+      };
+      const text = document.createElement("span");
+      text.textContent = label;
+      row.append(input, text);
+      items.append(row);
+    });
+  }
+
+  renderMemberSelector();
+  if (foot) foot.textContent = message;
+  renderHistory();
+}
+
+async function loadHistory(session, generation, targetUid, targetStore = store) {
+  if (!isCurrentOwner(session, generation, targetUid)) return;
+  const request = ++historyGeneration;
+  if (!targetStore || typeof targetStore.listHistory !== "function") {
+    history = [];
+    historyState = "error";
+    setStatus(historyStatus, "Histórico indisponível nesta configuração.", true);
+    renderHistory();
+    return;
+  }
+  if (historyState !== "loaded") {
+    historyState = "loading";
+    renderHistory();
+    setStatus(historyStatus, "Carregando histórico…");
+  }
+  try {
+    const rows = await targetStore.listHistory(targetUid);
+    if (!isCurrentOwner(session, generation, targetUid) || request !== historyGeneration) return;
+    history = rows;
+    historyState = "loaded";
+    setStatus(historyStatus, rows.length ? `${rows.length} alteração(ões) no histórico.` : "Nenhuma alteração registrada.");
+    renderHistory();
+  } catch (error) {
+    if (!isCurrentOwner(session, generation, targetUid) || request !== historyGeneration) return;
+    history = [];
+    historyState = "error";
+    setStatus(historyStatus, error?.message || "Falha ao carregar o histórico; escolhas mantidas.", true);
+    renderHistory();
+  }
+}
+
+async function verifyPendingChoice(session, generation, targetUid, targetStore, pending) {
+  if (!isCurrentOwner(session, generation, targetUid) || pendingSave !== pending || pending.verifying) return;
+  pending.verifying = true;
+  try {
+    if (typeof targetStore.verifyChoice !== "function") throw new Error("Releitura segura da escolha indisponível.");
+    const latest = await targetStore.verifyChoice(targetUid, pending.itemId);
+    if (!isCurrentOwner(session, generation, targetUid) || pendingSave !== pending) return;
+    if (!latest || typeof latest.selected !== "boolean" || !(latest.eventId === null || (typeof latest.eventId === "string" && /^[A-Za-z0-9_-]{1,120}$/.test(latest.eventId)))) throw new Error("Resposta inválida na releitura segura.");
+    choices = { ...choices, [pending.itemId]: latest.selected };
+    choiceEventIds = { ...choiceEventIds, [pending.itemId]: latest.eventId };
+    pendingSave = null;
+    writePending = false;
+    message = "Escolha confirmada por releitura segura do servidor; estado atual exibido.";
+    render();
+    await loadHistory(session, generation, targetUid, targetStore);
+  } catch (error) {
+    if (!isCurrentOwner(session, generation, targetUid) || pendingSave !== pending) return;
+    message = `Confirmação pendente; releitura segura indisponível (${error?.message || "falha do servidor"}). Edição bloqueada.`;
+    render();
+  } finally {
+    pending.verifying = false;
+  }
+}
+
+async function loadOwner(targetUid, session = sessionGeneration) {
+  if (session !== sessionGeneration || !user || !store || !targetUid) return;
+  stopChoiceListener?.();
+  stopChoiceListener = null;
+  const generation = ++ownerGeneration;
+  ++historyGeneration;
+  const targetStore = store;
+  ownerUid = targetUid;
+  ownerLoaded = false;
+  choices = Object.create(null);
+  choiceEventIds = Object.create(null);
+  writePending = false;
+  pendingSave = null;
+  ownerListenerFailed = false;
+  history = [];
+  historyState = "loading";
+  message = "Aguardando leitura ao vivo autorizada do servidor; dados anteriores removidos.";
+  setStatus(historyStatus, "Aguardando leitura autorizada do histórico.");
+  setStatus(adminStatus, "");
+  render();
+  const fail = (error) => {
+    if (!isCurrentOwner(session, generation, targetUid)) return;
+    stopChoiceListener?.();
+    stopChoiceListener = null;
+    ownerListenerFailed = true;
+    ownerLoaded = false;
+    choices = Object.create(null);
+    choiceEventIds = Object.create(null);
+    writePending = false;
+    pendingSave = null;
+    history = [];
+    historyState = "error";
+    const reason = error?.code === "permission-denied"
+      ? "Acesso ao vivo negado pelo servidor; escolhas e histórico ocultos."
+      : error?.message || "Atualização ao vivo indisponível; escolhas e histórico ocultos.";
+    message = reason;
+    setStatus(historyStatus, "Histórico oculto porque a leitura ao vivo não foi autorizada.", true);
+    render();
+  };
+  if (typeof targetStore.subscribe !== "function") {
+    fail(new Error("Esta configuração não oferece leitura ao vivo; estado oculto."));
+    return;
+  }
+  try {
+    stopChoiceListener = targetStore.subscribe(targetUid, (snapshot) => {
+      if (!isCurrentOwner(session, generation, targetUid)) return;
+      if (!snapshot || !snapshot.choices || typeof snapshot.choices !== "object" || Array.isArray(snapshot.choices) || !snapshot.eventIds || typeof snapshot.eventIds !== "object") {
+        fail(new Error("Resposta da atualização ao vivo inválida; dados ocultos."));
+        return;
+      }
+      choices = snapshot.choices;
+      choiceEventIds = snapshot.eventIds;
+      ownerLoaded = true;
+      if (pendingSave) {
+        const pending = pendingSave;
+        if (choiceEventIds[pending.itemId] === pending.eventId && choices[pending.itemId] === pending.selected) {
+          pendingSave = null;
+          writePending = false;
+          message = "Transação confirmada pelo evento exato na atualização ao vivo do servidor.";
+        } else {
+          void verifyPendingChoice(session, generation, targetUid, targetStore, pending);
+        }
+      } else if (!writePending) {
+        message = targetUid === user?.uid ? "Suas escolhas estão atualizadas ao vivo pelo servidor." : "Escolhas atualizadas ao vivo pelo servidor.";
+      }
+      render();
+      // Choice writes and history events are atomic; refresh history on every authoritative
+      // owner snapshot, with generation guards preventing stale/out-of-order reads from winning.
+      void loadHistory(session, generation, targetUid, targetStore);
+    }, fail);
+  } catch (error) { fail(error); }
+}
+
+export function setPanelSession({ user: nextUser, store: nextStore = null, canWrite: enabled = false, error = null, displayName = "" }) {
+  stopChoiceListener?.();
+  stopChoiceListener = null;
+  stopSharedView?.();
+  stopSharedView = null;
+  const session = ++sessionGeneration;
+  const sharedToken = ++sharedViewGeneration;
+  ++ownerGeneration;
+  ++historyGeneration;
+  user = nextUser || null;
+  store = nextStore;
+  canWrite = Boolean(user && store && enabled);
+  role = null;
+  members = [];
+  ownerUid = null;
+  ownerLoaded = false;
+  choices = Object.create(null);
+  choiceEventIds = Object.create(null);
+  writePending = false;
+  pendingSave = null;
+  ownerListenerFailed = false;
+  sharedMembers = [];
+  sharedViewState = user ? (store ? "loading" : "error") : "idle";
+  sharedViewError = user && !store ? (error || "Visão coletiva bloqueada até confirmar a participação no servidor.") : "";
+  history = [];
+  historyState = user ? "loading" : "idle";
+  message = error || (user ? "Verificando participação e carregando escolhas…" : "Entre para ler suas escolhas.");
+  setStatus(adminStatus, "");
+  setStatus(historyStatus, user ? "Aguardando leitura autorizada do histórico." : "Entre para ver o histórico.");
+  render();
+  if (!user || !store) return;
+  const requestedName = typeof displayName === "string"
+    ? displayName.normalize("NFC").trim().replace(/\s+/g, " ").slice(0, 60)
+    : "";
+  if (!requestedName) {
+    role = null;
+    members = [];
+    ownerUid = null;
+    ownerLoaded = false;
+    choices = Object.create(null);
+    history = [];
+    historyState = "error";
+    sharedViewState = "error";
+    sharedViewError = "Visão coletiva bloqueada até informar um nome digitado.";
+    message = "Cadastro bloqueado: digite seu nome para exibição. O nome da conta Google não é utilizado.";
+    setStatus(adminStatus, message, true);
+    setStatus(historyStatus, "Histórico bloqueado até informar um nome digitado.", true);
+    render();
+    return;
+  }
+  const sessionStore = store;
+  const sessionUid = user.uid;
+
+  (async () => {
+    try {
+      const nextRole = await sessionStore.getRole(requestedName);
+      if (session !== sessionGeneration) return;
+      role = nextRole;
+      members = [{ uid: sessionUid, displayName: "", role: nextRole }];
+      if (nextRole === "admin") {
+        members = await sessionStore.listMembers();
+        if (session !== sessionGeneration) return;
+        if (!members.some((member) => member.uid === sessionUid)) members.push({ uid: sessionUid, displayName: "", role: nextRole });
+        members.sort((a, b) => a.uid.localeCompare(b.uid));
+      }
+      render();
+      if (typeof sessionStore.subscribeSharedView === "function") {
+        sharedViewState = "loading";
+        renderCollectiveView();
+        stopSharedView = sessionStore.subscribeSharedView((rows) => {
+          if (session !== sessionGeneration || sharedToken !== sharedViewGeneration) return;
+          if (!Array.isArray(rows) || rows.some((row) => !row || typeof row.shareId !== "string" || typeof row.displayName !== "string" || !row.choices || typeof row.choices !== "object" || Array.isArray(row.choices) || Object.entries(row.choices).some(([itemId, value]) => !Object.values(categories).flat().some((label) => Object.keys(categories).some((category) => sharedCatalogItemId(category, label) === itemId)) || typeof value !== "boolean"))) {
+            sharedMembers = [];
+            sharedViewState = "error";
+            sharedViewError = "Registro coletivo incompatível; leitura bloqueada.";
+            renderCollectiveView();
+            return;
+          }
+          sharedMembers = rows;
+          sharedViewState = "loaded";
+          sharedViewError = "";
+          renderCollectiveView();
+        }, (viewError) => {
+          if (session !== sessionGeneration || sharedToken !== sharedViewGeneration) return;
+          sharedMembers = [];
+          sharedViewState = "error";
+          sharedViewError = viewError?.message || "Visão coletiva indisponível.";
+          setStatus(collectiveStatus, sharedViewError, true);
+          renderCollectiveView();
+        });
+      } else {
+        sharedMembers = [];
+        sharedViewState = "error";
+      }
+      await loadOwner(sessionUid, session);
+      if (session === sessionGeneration && !canWrite) message = "Leitura autorizada; gravações bloqueadas até a verificação das regras.";
+      if (session === sessionGeneration) render();
+    } catch (loadError) {
+      if (session !== sessionGeneration) return;
+      role = null;
+      members = [];
+      ownerUid = null;
+      ownerLoaded = false;
+      choices = Object.create(null);
+      history = [];
+      sharedMembers = [];
+      sharedViewState = "error";
+      sharedViewError = loadError?.message || "Acesso ao evento não confirmado.";
+      message = loadError?.message || "Não foi possível verificar o acesso ao evento; dados bloqueados.";
+      setStatus(adminStatus, message, true);
+      render();
+    }
+  })();
+}
+
+render();
+
+if (memberSelect) memberSelect.addEventListener("change", () => {
+  const target = memberSelect.value;
+  if (role !== "admin" || !canWrite || !members.some((member) => member.uid === target)) {
+    memberSelect.value = ownerUid || user?.uid || "";
+    return;
+  }
+  setStatus(adminStatus, "Carregando o cadastro selecionado; a escolha só será editável após leitura autorizada.");
+  loadOwner(target);
+});
